@@ -19,6 +19,11 @@ A minimalist web application that analyzes food images and returns detailed nutr
 
 ## Prerequisites
 
+### For Docker (Recommended)
+- Docker and Docker Compose installed
+- OpenAI API key with access to vision models
+
+### For Local Development
 - Go 1.21 or higher
 - OpenAI API key with access to vision models
 
@@ -51,6 +56,32 @@ A minimalist web application that analyzes food images and returns detailed nutr
    ```
 
 ## Running the Application
+
+### Option 1: Using Docker (Recommended)
+
+1. **Start with Docker Compose**
+   ```bash
+   docker-compose up -d
+   ```
+
+2. **Open your browser**
+   ```
+   http://localhost:8080
+   ```
+
+3. **Upload a food image** and get instant nutritional analysis!
+
+4. **View logs** (optional)
+   ```bash
+   docker-compose logs -f
+   ```
+
+5. **Stop the application**
+   ```bash
+   docker-compose down
+   ```
+
+### Option 2: Run Directly with Go
 
 1. **Start the server**
    ```bash
@@ -103,6 +134,7 @@ nutritheous-core/
 │   ├── main.go          # Server setup and routing
 │   ├── handlers.go      # Request handlers and AI integration
 │   ├── utils.go         # Utility functions
+│   ├── swagger.json     # OpenAPI specification
 │   ├── go.mod           # Go dependencies
 │   └── go.sum           # Dependency checksums
 ├── frontend/
@@ -111,6 +143,9 @@ nutritheous-core/
 │   └── script.js        # Client-side logic
 ├── config/
 │   └── env.example      # Environment variable template
+├── Dockerfile           # Docker build configuration
+├── docker-compose.yml   # Docker Compose setup
+├── .dockerignore        # Docker ignore rules
 ├── .env.example         # Root env template
 ├── .gitignore           # Git ignore rules
 └── README.md            # This file
@@ -118,10 +153,12 @@ nutritheous-core/
 
 ## Features in Detail
 
-### Image Validation
-- File type checking (PNG/JPEG only)
-- Size limit enforcement (5MB max)
-- Secure filename sanitization
+### Image Support
+- **Supported formats**: JPEG, PNG, WebP, GIF, BMP, HEIC
+- **HEIC conversion**: Automatic server-side conversion for preview
+- **Size limit**: 5MB max
+- **Validation**: File type checking and secure filename sanitization
+- **Compression**: Automatic optimization to reduce API costs
 
 ### Error Handling
 - Invalid file format detection
@@ -166,8 +203,83 @@ Perfect for personal deployments where you want to keep the app private without 
 
 ## Deployment
 
-### Using Docker (Coming Soon)
-A Dockerfile will be provided for easy containerization.
+### Using Docker
+
+#### Quick Start
+```bash
+# Make sure .env file exists with your OPENAI_API_KEY
+# Ensure shared_network exists: docker network create shared_network
+
+# Start with docker-compose
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop
+docker-compose down
+```
+
+#### How It Works
+
+The simplified Docker setup:
+- **Uses base Go image** (`golang:1.21-alpine`) - no custom Dockerfile needed
+- **Mounts your code** directly into the container
+- **Runs `go run .`** automatically on startup
+- **Hot reload ready** - edit code and restart container to see changes
+
+**Features:**
+- Automatic restarts
+- Health checks every 30s
+- Resource limits (512MB RAM, 1 CPU)
+- Go module caching (faster restarts)
+- Logging with rotation
+- **Shared network integration** for reverse proxy
+
+**Environment Variables:**
+All variables from `.env` are supported:
+- `OPENAI_API_KEY` (required)
+- `PORT` (optional, defaults to 8080)
+- `AUTH_PASSWORD` (optional)
+
+#### Using with Nginx Proxy Manager / Reverse Proxy
+
+The docker-compose file is pre-configured to work with reverse proxies using a shared network:
+
+1. **Create the shared network** (if it doesn't exist):
+   ```bash
+   docker network create shared_network
+   ```
+
+2. **Start the application**:
+   ```bash
+   docker-compose up -d
+   ```
+
+3. **Configure in Nginx Proxy Manager** (or your reverse proxy):
+   - **Scheme**: `http`
+   - **Forward Hostname/IP**: `nutritheous-app`
+   - **Forward Port**: `8080`
+   - **Enable** "Cache Assets", "Block Common Exploits", "Websockets Support"
+   - **Add your domain** and SSL certificate
+
+4. **Access via your domain**:
+   ```
+   https://your-domain.com
+   ```
+
+**Network Configuration:**
+- Container is on the `shared_network` (external)
+- Only accessible through the shared network (secure)
+- No ports exposed to host machine by default
+
+**Alternative Network Names:**
+If your setup uses a different network name, update the `networks` section in `docker-compose.yml`:
+```yaml
+networks:
+  your-network-name:
+    external: true
+```
 
 ### Platform Deployment
 The application can be deployed to:
@@ -218,13 +330,25 @@ This application uses OpenAI's GPT-4 Vision API. Costs depend on:
 
 Estimated cost: ~$0.01-0.03 per image analysis
 
+## API Documentation
+
+Interactive API documentation is available at:
+```
+http://localhost:8080/api-docs
+```
+
+View the OpenAPI specification:
+```
+http://localhost:8080/swagger.json
+```
+
 ## Limitations
 
 - Maximum image size: 5MB
-- Supported formats: PNG, JPEG only
 - Requires active internet connection
 - Depends on OpenAI API availability
 - Nutritional estimates may vary in accuracy
+- HEIC conversion requires macOS `sips` tool (available in Docker image)
 
 ## Contributing
 

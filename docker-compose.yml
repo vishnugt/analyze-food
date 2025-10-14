@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  nutritheous:
+    image: golang:1.21-alpine
+    container_name: nutritheous-app
+    volumes:
+      - .:/workspace
+    command: sh -c "cd /workspace/backend && go mod download && go run ."
+    networks:
+      - shared_network
+
+    restart: unless-stopped
