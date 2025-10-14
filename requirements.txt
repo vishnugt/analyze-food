@@ -1,0 +1,146 @@
+# 🍽️ Image-to-Nutrition Web App
+
+A minimalist web application that accepts an image upload (e.g., of food) and returns a structured JSON response containing nutritional details such as calories, protein, fat, etc.  
+No user accounts, no database — just a simple API + minimal HTML frontend.
+
+---
+
+## 1. Overview
+
+The app allows users to:
+- Upload an image (food photo).
+- Analyze it via backend (using an AI API, e.g., OpenAI GPT-4 Vision).
+- Receive a **JSON output** with:
+  - Description
+  - Calories
+  - Macros (protein, fat, carbs)
+  - Optional micronutrients or confidence score
+
+---
+
+## 2. Tech Stack
+
+### Frontend
+- **HTML5 + CSS3 + Vanilla JS**
+- Optional: Tailwind CSS for minimal clean styling
+
+### Backend
+- **Go** (preferred for speed and simplicity)
+- Handles image upload, validation, API calls, and response generation
+
+### External Services
+- **OpenAI API (Vision model)** or equivalent image analysis API
+- Optional fallback: Edamam or Spoonacular nutrition APIs
+
+---
+
+## 3. Functional Requirements
+
+### 3.1 Image Upload
+- User uploads or drags a file (PNG/JPEG)
+- Validate file type and size (max 5 MB)
+- Provide progress or status message (optional)
+
+### 3.2 API Endpoint
+- **POST /analyze**
+- Accepts multipart/form-data:
+  - Field name: `image`
+- Returns JSON response:
+  ```json
+  {
+    "description": "Grilled chicken salad with tomato and lettuce",
+    "calories": 320,
+    "protein_g": 25,
+    "fat_g": 12,
+    "carbohydrates_g": 18,
+    "fiber_g": 3,
+    "sugar_g": 4,
+    "confidence": 0.92
+  }
+  ```
+
+### 3.3 Error Handling
+- Invalid file → `{ "error": "Invalid image format" }`
+- AI service error → `{ "error": "Analysis failed" }`
+- Timeout → `{ "error": "Service unavailable" }`
+
+### 3.4 Logging
+- Log request metadata (timestamp, filename)
+- Log AI API responses for debugging
+- No database persistence
+
+---
+
+## 4. Non-Functional Requirements
+
+| Category | Requirement |
+|-----------|--------------|
+| **Performance** | Response time < 5s for standard images |
+| **Scalability** | Single lightweight instance (Docker deployable) |
+| **Security** | Validate input, sanitize filenames, HTTPS preferred |
+| **Maintainability** | Clear folder structure, readable modular code |
+| **Portability** | Works locally and on platforms like Fly.io, Render, or Railway |
+
+---
+
+## 5. File & Folder Structure
+
+```
+food-analyzer/
+├── backend/
+│   ├── main.go
+│   ├── handlers.go
+│   ├── utils.go
+│   └── go.mod
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+├── config/
+│   └── env.example
+└── README.md
+```
+
+---
+
+## 6. Development Checklist
+
+### Phase 1: Setup
+- [ ] Initialize Go project (`go mod init food-analyzer`)
+- [ ] Setup folder structure
+- [ ] Create `.env` file for API keys
+- [ ] Add `/ping` health endpoint
+
+### Phase 2: Frontend
+- [ ] Build `index.html` with file input and upload button
+- [ ] Add `style.css` for minimal layout
+- [ ] Add `script.js` to:
+  - [ ] Capture file upload
+  - [ ] POST image to backend
+  - [ ] Display prettified JSON response
+  - [ ] Handle errors gracefully
+
+### Phase 3: Backend
+- [ ] Implement `/analyze` route
+- [ ] Validate image (size, MIME type)
+- [ ] Read file bytes
+- [ ] Call OpenAI API (with `image` input)
+- [ ] Parse AI response → nutrition JSON
+- [ ] Return JSON to frontend
+
+### Phase 4: Integration
+- [ ] Connect frontend and backend
+- [ ] Test end-to-end flow with sample images
+- [ ] Adjust AI prompt for structured JSON consistency
+
+### Phase 5: QA & Optimization
+- [ ] Test edge cases (non-food images, corrupted files)
+- [ ] Implement basic error messages on UI
+- [ ] Measure response latency
+- [ ] Optionally compress image client-side
+
+### Phase 6: Deployment
+- [ ] Create Dockerfile
+- [ ] Deploy to Fly.io / Render / Railway
+- [ ] Configure environment variables securely
+- [ ] Test live version over HTTPS

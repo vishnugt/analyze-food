@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutritheous - Food Nutrition Analyzer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍽️ Nutritheous</h1>
+            <p class="subtitle">Upload a food image to get instant nutritional analysis</p>
+        </header>
+
+        <main>
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📸</div>
+                    <p class="upload-text">Drop your food image here or click to browse</p>
+                    <p class="upload-hint">JPEG, PNG, WebP, GIF, BMP, HEIC • Max 5MB</p>
+                    <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/heic, image/heif, image/webp, image/gif, image/bmp" hidden>
+                    <button class="browse-btn" id="browseBtn">Choose File</button>
+                </div>
+
+                <div class="preview-section" id="previewSection" style="display: none;">
+                    <img id="imagePreview" alt="Preview" />
+                    <button class="analyze-btn" id="analyzeBtn">Analyze Nutrition</button>
+                    <button class="clear-btn" id="clearBtn">Clear</button>
+                </div>
+            </div>
+
+            <div class="loading-section" id="loadingSection" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing your food image...</p>
+            </div>
+
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <h2>Nutritional Information</h2>
+
+                <div class="result-image-container">
+                    <img id="resultImage" alt="Analyzed food" />
+                </div>
+
+                <div class="nutrition-card">
+                    <div class="description" id="description"></div>
+                    <div class="serving-size" id="servingSize"></div>
+
+                    <div class="nutrition-grid">
+                        <div class="nutrition-item highlight">
+                            <div class="nutrition-label">Calories</div>
+                            <div class="nutrition-value" id="calories">-</div>
+                        </div>
+
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">Protein</div>
+                            <div class="nutrition-value" id="protein">-</div>
+                        </div>
+
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">Fat</div>
+                            <div class="nutrition-value" id="fat">-</div>
+                        </div>
+
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">Sat. Fat</div>
+                            <div class="nutrition-value" id="satFat">-</div>
+                        </div>
+
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">Carbs</div>
+                            <div class="nutrition-value" id="carbs">-</div>
+                        </div>
+
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">Fiber</div>
+                            <div class="nutrition-value" id="fiber">-</div>
+                        </div>
+
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">Sugar</div>
+                            <div class="nutrition-value" id="sugar">-</div>
+                        </div>
+
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">Sodium</div>
+                            <div class="nutrition-value" id="sodium">-</div>
+                        </div>
+
+                        <div class="nutrition-item">
+                            <div class="nutrition-label">Cholesterol</div>
+                            <div class="nutrition-value" id="cholesterol">-</div>
+                        </div>
+                    </div>
+
+                    <div class="additional-info" id="additionalInfo" style="display: none;">
+                        <div class="info-section">
+                            <h3>Ingredients</h3>
+                            <ul id="ingredients"></ul>
+                        </div>
+
+                        <div class="info-section">
+                            <h3>Potential Allergens</h3>
+                            <ul id="allergens"></ul>
+                        </div>
+
+                        <div class="info-section">
+                            <h3>Health Notes</h3>
+                            <p id="healthNotes"></p>
+                        </div>
+                    </div>
+
+                    <div class="confidence" id="confidence"></div>
+                </div>
+
+                <details class="json-details">
+                    <summary>View Raw JSON</summary>
+                    <pre id="jsonOutput"></pre>
+                </details>
+
+                <button class="new-analysis-btn" id="newAnalysisBtn">Analyze Another Image</button>
+            </div>
+
+            <div class="error-section" id="errorSection" style="display: none;">
+                <div class="error-icon">⚠️</div>
+                <h3>Analysis Failed</h3>
+                <p class="error-message" id="errorMessage"></p>
+                <button class="retry-btn" id="retryBtn">Try Again</button>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by OpenAI Vision API • No data is stored</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
