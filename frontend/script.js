@@ -167,20 +167,21 @@ function handleFile(file) {
             imagePreview.src = imageDataURL;
 
             // Add error handler to catch load failures
-            imagePreview.onerror = function() {
+            /*imagePreview.onerror = function() {
                 console.error('Failed to load image preview');
                 imagePreview.style.display = 'none';
                 const errorNotice = document.createElement('div');
                 errorNotice.style.cssText = 'padding: 40px; text-align: center; background: #fee2e2; border-radius: 12px; margin-bottom: 20px;';
                 errorNotice.innerHTML = `
-                    <p style="font-size: 3rem; margin-bottom: 10px;">⚠️</p>
-                    <p style="color: #991b1b;">Unable to preview image</p>
-                    <p style="color: #9ca3af; font-size: 0.9rem; margin-top: 5px;">You can still analyze it</p>
+                    <!--<<p style="font-size: 3rem; margin-bottom: 10px;">⚠️</p>
+                    p style="color: #991b1b;">Unable to preview image</p>
+                    <p style="color: #9ca3af; font-size: 0.9rem; margin-top: 5px;">You can still analyze it</p>-->
                 `;
                 previewSection.insertBefore(errorNotice, previewSection.firstChild);
             };
-
+*/
             showSection('preview');
+
         };
 
         reader.onerror = function() {

@@ -3,22 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nutritheous - Food Nutrition Analyzer</title>
+    <title>AnalyzePlate - Food Nutrition Analyzer</title>
     <link rel="stylesheet" href="style.css">
 </head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-H4MPBQ7KJ0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-H4MPBQ7KJ0');
+</script>
 <body>
     <div class="container">
         <header>
-            <h1>🍽️ Nutritheous</h1>
-            <p class="subtitle">Upload a food image to get instant nutritional analysis</p>
+            <h1>AnalyzePlate</h1>
+            <p class="subtitle">Upload a food image to get nutritional analysis</p>
         </header>
 
         <main>
             <div class="upload-section">
                 <div class="upload-area" id="uploadArea">
-                    <div class="upload-icon">📸</div>
-                    <p class="upload-text">Drop your food image here or click to browse</p>
-                    <p class="upload-hint">JPEG, PNG, WebP, GIF, BMP, HEIC • Max 5MB</p>
+                    <p class="upload-text">Upload food image</p>
                     <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/heic, image/heif, image/webp, image/gif, image/bmp" hidden>
                     <button class="browse-btn" id="browseBtn">Choose File</button>
                 </div>
@@ -45,6 +51,11 @@
                 <div class="nutrition-card">
                     <div class="description" id="description"></div>
                     <div class="serving-size" id="servingSize"></div>
+
+                    <div class="info-section">
+                            <h3>Health Notes</h3>
+                            <p id="healthNotes"></p>
+                        </div>
 
                     <div class="nutrition-grid">
                         <div class="nutrition-item highlight">
@@ -103,18 +114,13 @@
                             <h3>Potential Allergens</h3>
                             <ul id="allergens"></ul>
                         </div>
-
-                        <div class="info-section">
-                            <h3>Health Notes</h3>
-                            <p id="healthNotes"></p>
-                        </div>
                     </div>
 
-                    <div class="confidence" id="confidence"></div>
+                    <div class="confidence" id="confidence" style="display: none;"></div>
                 </div>
 
-                <details class="json-details">
-                    <summary>View Raw JSON</summary>
+                <details class="json-details" style="display: none;"></details>
+                    <!--<summary>View JSON</summary>-->
                     <pre id="jsonOutput"></pre>
                 </details>
 
@@ -122,7 +128,6 @@
             </div>
 
             <div class="error-section" id="errorSection" style="display: none;">
-                <div class="error-icon">⚠️</div>
                 <h3>Analysis Failed</h3>
                 <p class="error-message" id="errorMessage"></p>
                 <button class="retry-btn" id="retryBtn">Try Again</button>
@@ -130,7 +135,7 @@
         </main>
 
         <footer>
-            <p>Powered by OpenAI Vision API • No data is stored</p>
+            <p>No data is stored</p>
         </footer>
     </div>
 

@@ -190,7 +190,8 @@ Rules:
 If this is NOT a food image, return exactly:
 {"error": "Not a food item"}
 
-Remember: Return ONLY the JSON object, nothing else.`
+Remember: Return ONLY the JSON object, nothing else.
+If unsure about exact values, provide approximate estimates based on similar foods rather than leaving fields empty.`
 
 	req := openai.ChatCompletionRequest{
 		Model:     "gpt-4o-mini",
