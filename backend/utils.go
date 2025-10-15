@@ -105,7 +105,7 @@ func resizeAndEncodeJPEG(img image.Image) ([]byte, error) {
 	height := bounds.Dy()
 
 	// Target max dimension (OpenAI supports up to 2048px efficiently)
-	const maxDimension = 2048
+	const maxDimension = 512
 
 	// Calculate new dimensions if resizing is needed
 	newWidth := width

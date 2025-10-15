@@ -53,11 +53,12 @@ header {
     animation: headerFadeIn 0.8s ease 0.2s both;
 }
 
-header h1 {
-    font-size: 2rem;
+header h2 {
+    font-size: 1.75rem;
     font-weight: 600;
     letter-spacing: -0.02em;
     margin-bottom: 12px;
+    color: var(--accent);
 }
 
 .subtitle {
@@ -297,8 +298,8 @@ header h1 {
 .serving-size {
     font-size: 0.9375rem;
     color: var(--text-secondary);
-    margin-bottom: 32px;
-    padding-bottom: 24px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
     border-bottom: 1px solid var(--border);
 }
 
@@ -353,6 +354,8 @@ header h1 {
     border-top: 1px solid var(--border);
     display: grid;
     gap: 24px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
 }
 
 .info-section h3 {
