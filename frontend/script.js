@@ -1,7 +1,12 @@
 // DOM Elements
 const uploadArea = document.getElementById('uploadArea');
+const urlInputArea = document.getElementById('urlInputArea');
 const fileInput = document.getElementById('fileInput');
+const urlInput = document.getElementById('urlInput');
 const browseBtn = document.getElementById('browseBtn');
+const loadUrlBtn = document.getElementById('loadUrlBtn');
+const fileModeBtn = document.getElementById('fileModeBtn');
+const urlModeBtn = document.getElementById('urlModeBtn');
 const previewSection = document.getElementById('previewSection');
 const imagePreview = document.getElementById('imagePreview');
 const analyzeBtn = document.getElementById('analyzeBtn');
@@ -16,6 +21,8 @@ const newAnalysisBtn = document.getElementById('newAnalysisBtn');
 // State
 let selectedFile = null;
 let imageDataURL = null; // Store the image data URL for display
+let imageURL = null; // Store the image URL for URL mode
+let inputMode = 'file'; // 'file' or 'url'
 
 // API Configuration
 const API_BASE_URL = window.location.origin;
@@ -23,10 +30,20 @@ const API_BASE_URL = window.location.origin;
 // Event Listeners
 browseBtn.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', handleFileSelect);
+loadUrlBtn.addEventListener('click', handleUrlLoad);
+fileModeBtn.addEventListener('click', () => switchMode('file'));
+urlModeBtn.addEventListener('click', () => switchMode('url'));
 analyzeBtn.addEventListener('click', analyzeImage);
 clearBtn.addEventListener('click', resetUpload);
 retryBtn.addEventListener('click', resetUpload);
 newAnalysisBtn.addEventListener('click', resetUpload);
+
+// URL input - press Enter to load
+urlInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        handleUrlLoad();
+    }
+});
 
 // Drag and Drop
 uploadArea.addEventListener('dragover', (e) => {
@@ -56,12 +73,76 @@ uploadArea.addEventListener('click', (e) => {
     }
 });
 
+// Mode Switcher
+function switchMode(mode) {
+    inputMode = mode;
+
+    // Update button states
+    if (mode === 'file') {
+        fileModeBtn.classList.add('active');
+        urlModeBtn.classList.remove('active');
+        uploadArea.style.display = 'block';
+        urlInputArea.style.display = 'none';
+    } else {
+        urlModeBtn.classList.add('active');
+        fileModeBtn.classList.remove('active');
+        uploadArea.style.display = 'none';
+        urlInputArea.style.display = 'block';
+    }
+
+    // Reset state when switching modes
+    selectedFile = null;
+    imageDataURL = null;
+    imageURL = null;
+}
+
 // File Selection Handler
 function handleFileSelect(e) {
     const file = e.target.files[0];
     if (file) {
         handleFile(file);
     }
+}
+
+// URL Load Handler
+function handleUrlLoad() {
+    const url = urlInput.value.trim();
+
+    // Basic URL validation
+    if (!url) {
+        showError('Please enter an image URL');
+        return;
+    }
+
+    try {
+        const urlObj = new URL(url);
+        if (!urlObj.protocol.match(/^https?:$/)) {
+            showError('URL must start with http:// or https://');
+            return;
+        }
+    } catch (e) {
+        showError('Invalid URL format');
+        return;
+    }
+
+    // Store the URL
+    imageURL = url;
+    selectedFile = null;
+
+    // Show preview with the URL
+    imagePreview.style.display = 'block';
+    imagePreview.src = url;
+    imageDataURL = url; // For displaying in results
+
+    // Add error handler for image load failure
+    imagePreview.onerror = function() {
+        showError('Failed to load image from URL. Please check the URL and try again.');
+        imagePreview.style.display = 'none';
+    };
+
+    imagePreview.onload = function() {
+        showSection('preview');
+    };
 }
 
 // File Validation and Preview
@@ -194,21 +275,35 @@ function handleFile(file) {
 
 // Analyze Image
 async function analyzeImage() {
-    if (!selectedFile) {
-        showError('Please select an image first.');
+    if (!selectedFile && !imageURL) {
+        showError('Please select an image or enter a URL first.');
         return;
     }
 
     showSection('loading');
 
-    const formData = new FormData();
-    formData.append('image', selectedFile);
-
     try {
-        const response = await fetch(`${API_BASE_URL}/analyze`, {
-            method: 'POST',
-            body: formData
-        });
+        let response;
+
+        if (inputMode === 'url' && imageURL) {
+            // Send URL as JSON
+            response = await fetch(`${API_BASE_URL}/analyze`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ image_url: imageURL })
+            });
+        } else {
+            // Send file as FormData
+            const formData = new FormData();
+            formData.append('image', selectedFile);
+
+            response = await fetch(`${API_BASE_URL}/analyze`, {
+                method: 'POST',
+                body: formData
+            });
+        }
 
         const data = await response.json();
 
@@ -371,7 +466,9 @@ function showSection(section) {
 function resetUpload() {
     selectedFile = null;
     imageDataURL = null;
+    imageURL = null;
     fileInput.value = '';
+    urlInput.value = '';
     imagePreview.src = '';
     imagePreview.style.display = 'block';
 
@@ -379,7 +476,13 @@ function resetUpload() {
     const heicNotice = document.getElementById('heicNotice');
     if (heicNotice) heicNotice.remove();
 
-    showSection('upload');
+    // Show appropriate input area based on current mode
+    if (inputMode === 'file') {
+        showSection('upload');
+    } else {
+        uploadArea.style.display = 'none';
+        urlInputArea.style.display = 'block';
+    }
 }
 
 // Initial state

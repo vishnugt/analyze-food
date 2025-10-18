@@ -31,8 +31,9 @@ func main() {
 	mux.HandleFunc("/swagger.json", swaggerJSONHandler)
 	mux.HandleFunc("/api-docs", swaggerUIHandler)
 
-	// Image analysis endpoint (protected)
+	// Image analysis endpoints (protected)
 	mux.HandleFunc("/analyze", authMiddleware(analyzeHandler))
+	mux.HandleFunc("/analyze-url", authMiddleware(analyzeURLHandler))
 
 	// Image preview conversion endpoint (protected)
 	mux.HandleFunc("/convert-preview", authMiddleware(convertPreviewHandler))

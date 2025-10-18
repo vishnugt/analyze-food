@@ -2,12 +2,20 @@
 
 A minimalist web application that analyzes food images and returns detailed nutritional information using AI vision technology.
 
+## 🆕 What's New
+
+- **URL Support**: Analyze images directly from URLs without uploading
+- **Mode Switcher**: Toggle between file upload and URL input
+- **Makefile**: Quick commands for common tasks (`make run`, `make docker-up`, etc.)
+- **Enhanced API**: Backend now accepts both file uploads and image URLs
+
 ## Features
 
 - 📸 **Image Upload**: Drag-and-drop or browse to upload food images
+- 🔗 **URL Support**: Analyze images directly from URLs (no download required)
 - 🤖 **AI Analysis**: Powered by OpenAI GPT-4 Vision API
 - 📊 **Nutritional Breakdown**: Get calories, macros, and micronutrients
-- 🎨 **Clean UI**: Beautiful, responsive interface
+- 🎨 **Clean UI**: Beautiful, responsive interface with mode switcher
 - 🔒 **Privacy Focused**: No database, no user accounts, no data storage
 - ⚡ **Fast**: Response time under 5 seconds
 
@@ -27,7 +35,42 @@ A minimalist web application that analyzes food images and returns detailed nutr
 - Go 1.21 or higher
 - OpenAI API key with access to vision models
 
-## Installation
+## Quick Start with Makefile
+
+The easiest way to get started:
+
+```bash
+# Initial setup (creates .env and installs dependencies)
+make setup
+
+# Add your OPENAI_API_KEY to .env file
+# Then start the server
+make run
+```
+
+Open http://localhost:8080 in your browser!
+
+### Available Make Commands
+
+```bash
+make help           # Show all available commands
+make install        # Install Go dependencies
+make run            # Run the application locally
+make build          # Build the binary
+make test           # Run tests
+make fmt            # Format Go code
+make clean          # Clean build artifacts
+
+# Docker commands
+make docker-up      # Start with Docker
+make docker-down    # Stop Docker containers
+make docker-logs    # View Docker logs
+make docker-restart # Restart Docker containers
+
+make status         # Check if server is running
+```
+
+## Manual Installation
 
 1. **Clone the repository**
    ```bash
@@ -51,17 +94,29 @@ A minimalist web application that analyzes food images and returns detailed nutr
 
 3. **Install Go dependencies**
    ```bash
-   cd backend
-   go mod download
+   make install
+   # OR manually:
+   cd backend && go mod download
    ```
 
 ## Running the Application
 
-### Option 1: Using Docker (Recommended)
+### Option 1: Using Makefile (Easiest)
+
+```bash
+# Run locally
+make run
+
+# Or with Docker
+make docker-up
+```
+
+### Option 2: Using Docker Compose
 
 1. **Start with Docker Compose**
    ```bash
-   docker-compose up -d
+   make docker-up
+   # OR manually: docker-compose up -d
    ```
 
 2. **Open your browser**
@@ -69,24 +124,26 @@ A minimalist web application that analyzes food images and returns detailed nutr
    http://localhost:8080
    ```
 
-3. **Upload a food image** and get instant nutritional analysis!
+3. **Analyze food** - Upload an image OR enter an image URL!
 
 4. **View logs** (optional)
    ```bash
-   docker-compose logs -f
+   make docker-logs
+   # OR manually: docker-compose logs -f
    ```
 
 5. **Stop the application**
    ```bash
-   docker-compose down
+   make docker-down
+   # OR manually: docker-compose down
    ```
 
-### Option 2: Run Directly with Go
+### Option 3: Run Directly with Go
 
 1. **Start the server**
    ```bash
-   cd backend
-   go run .
+   make run
+   # OR manually: cd backend && go run .
    ```
 
 2. **Open your browser**
@@ -94,7 +151,7 @@ A minimalist web application that analyzes food images and returns detailed nutr
    http://localhost:8080
    ```
 
-3. **Upload a food image** and get instant nutritional analysis!
+3. **Analyze food** - Upload an image OR enter an image URL!
 
 ## API Endpoints
 
@@ -105,23 +162,61 @@ GET /ping
 Returns server status.
 
 ### Analyze Image
+
+The `/analyze` endpoint supports **two input methods**:
+
+#### Method 1: Upload File
 ```bash
 POST /analyze
+Content-Type: multipart/form-data
 ```
-- **Content-Type**: `multipart/form-data`
 - **Field name**: `image`
-- **Accepts**: PNG, JPEG (max 5MB)
+- **Accepts**: PNG, JPEG, HEIC, WebP, GIF, BMP (max 5MB)
 
-**Response**:
+**Example**:
+```bash
+curl -X POST http://localhost:8080/analyze \
+  -F "image=@/path/to/food.jpg"
+```
+
+#### Method 2: Image URL (NEW!)
+```bash
+POST /analyze
+Content-Type: application/json
+```
+- **Body**: `{"image_url": "https://example.com/food.jpg"}`
+- **Note**: URL must be publicly accessible and point to a valid image
+
+**Example**:
+```bash
+curl -X POST http://localhost:8080/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"image_url": "https://example.com/food.jpg"}'
+```
+
+**Benefits of URL method**:
+- ⚡ Faster - no upload time
+- 💾 No bandwidth usage on your server
+- 🔗 Direct analysis from cloud storage, CDNs, etc.
+- 🚀 OpenAI fetches the image directly
+
+**Response** (same for both methods):
 ```json
 {
   "description": "Grilled chicken salad with tomato and lettuce",
+  "serving_size": "1 plate",
   "calories": 320,
   "protein_g": 25,
   "fat_g": 12,
+  "saturated_fat_g": 3,
   "carbohydrates_g": 18,
   "fiber_g": 3,
   "sugar_g": 4,
+  "sodium_mg": 450,
+  "cholesterol_mg": 75,
+  "ingredients": ["chicken", "lettuce", "tomato"],
+  "allergens": [],
+  "health_notes": "High in protein, moderate carbs",
   "confidence": 0.92
 }
 ```
@@ -153,12 +248,22 @@ nutritheous-core/
 
 ## Features in Detail
 
-### Image Support
+### Image Input Methods
+
+#### 1. File Upload
 - **Supported formats**: JPEG, PNG, WebP, GIF, BMP, HEIC
 - **HEIC conversion**: Automatic server-side conversion for preview
 - **Size limit**: 5MB max
 - **Validation**: File type checking and secure filename sanitization
 - **Compression**: Automatic optimization to reduce API costs
+- **Drag-and-drop**: Easy file selection
+
+#### 2. URL Input (NEW!)
+- **Direct URL analysis**: No download required on your server
+- **Cloud storage support**: Works with S3, CDN, direct image links
+- **Format validation**: Ensures URL is valid and accessible
+- **Preview**: Image preview before analysis
+- **Performance**: Faster than upload - OpenAI fetches directly
 
 ### Error Handling
 - Invalid file format detection
@@ -304,21 +409,41 @@ The application can be deployed to:
 
 ### Run in development mode
 ```bash
-cd backend
-go run .
+make dev
+# OR manually: cd backend && go run .
 ```
 
 ### Build for production
 ```bash
-cd backend
-go build -o nutritheous-core
+make build
+# Output: ./nutritheous-core
 ./nutritheous-core
+
+# OR manually:
+cd backend
+go build -o ../nutritheous-core
 ```
 
-### Run tests (when available)
+### Run tests
 ```bash
-cd backend
-go test ./...
+make test
+# OR manually: cd backend && go test ./...
+```
+
+### Format code
+```bash
+make fmt
+```
+
+### Clean build artifacts
+```bash
+make clean
+```
+
+### Check server status
+```bash
+make status
+# Checks if the server is responding at http://localhost:8080/ping
 ```
 
 ## API Costs

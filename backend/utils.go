@@ -7,14 +7,15 @@ import (
 	"image"
 	"image/jpeg"
 	"image/png"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 
-	_ "image/gif"
 	"github.com/chai2010/webp"
 	_ "golang.org/x/image/bmp"
+	_ "image/gif"
 )
 
 // isValidImageType checks if the content type is a valid image format
@@ -216,4 +217,65 @@ func convertHEICToJPEG(heicBytes []byte) ([]byte, error) {
 	}
 
 	return nil, fmt.Errorf("no HEIC converter available (tried sips and ImageMagick)")
+}
+
+// isValidURL validates if a string is a valid HTTP/HTTPS URL
+func isValidURL(urlString string) bool {
+	parsedURL, err := url.Parse(urlString)
+	if err != nil {
+		return false
+	}
+
+	// Must be http or https
+	if parsedURL.Scheme != "http" && parsedURL.Scheme != "https" {
+		return false
+	}
+
+	// Must have a host
+	if parsedURL.Host == "" {
+		return false
+	}
+
+	return true
+}
+
+// getAnalysisPrompt returns the AI prompt for nutritional analysis
+func getAnalysisPrompt() string {
+	return `You are a nutrition analysis expert. Analyze the food in this image and provide detailed nutritional information.
+
+CRITICAL: Return ONLY a valid JSON object. No markdown, no code blocks, no explanation - just pure JSON.
+
+Required JSON structure:
+{
+  "description": "detailed description of the food item(s)",
+  "serving_size": "estimated serving size (e.g., '1 plate', '2 slices', '300g')",
+  "calories": 0,
+  "protein_g": 0.0,
+  "fat_g": 0.0,
+  "saturated_fat_g": 0.0,
+  "carbohydrates_g": 0.0,
+  "fiber_g": 0.0,
+  "sugar_g": 0.0,
+  "sodium_mg": 0.0,
+  "cholesterol_mg": 0.0,
+  "ingredients": ["main ingredient 1", "ingredient 2"],
+  "allergens": ["potential allergen 1", "allergen 2"],
+  "health_notes": "brief health insights (high protein, low carb, etc.)",
+  "confidence": 0.85
+}
+
+Rules:
+- All numeric fields must be numbers (not strings)
+- Use 0 for unknown values (never use null or omit required fields)
+- serving_size must be a string describing the portion
+- ingredients should list main components you can identify
+- allergens should list common allergens (dairy, nuts, gluten, etc.)
+- health_notes should be 1-2 sentences about nutritional highlights
+- confidence should be 0.0-1.0 based on image clarity and food recognition
+
+If this is NOT a food image, return exactly:
+{"error": "Not a food item"}
+
+Remember: Return ONLY the JSON object, nothing else.
+If unsure about exact values, provide approximate estimates based on similar foods rather than leaving fields empty.`
 }

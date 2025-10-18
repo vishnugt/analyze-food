@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Nutritheous API",
-    "description": "Food nutrition analysis API powered by AI vision technology. Upload food images to get detailed nutritional information including calories, macros, micronutrients, ingredients, allergens, and health insights.",
-    "version": "1.0.0",
+    "description": "Food nutrition analysis API powered by AI vision technology. Upload food images OR provide image URLs to get detailed nutritional information including calories, macros, micronutrients, ingredients, allergens, and health insights.",
+    "version": "2.0.0",
     "contact": {
       "name": "Nutritheous API Support"
     }
@@ -57,8 +57,8 @@
     },
     "/analyze": {
       "post": {
-        "summary": "Analyze Food Image",
-        "description": "Upload a food image to receive detailed nutritional analysis including calories, macros, micronutrients, ingredients, allergens, and health insights.",
+        "summary": "Analyze Food Image (File Upload)",
+        "description": "Upload a food image file to receive detailed nutritional analysis. Supports JPEG, PNG, WebP, GIF, BMP, and HEIC formats up to 5MB.",
         "tags": ["Analysis"],
         "requestBody": {
           "required": true,
@@ -115,7 +115,7 @@
             }
           },
           "400": {
-            "description": "Bad request - Invalid file format, size too large, or missing image",
+            "description": "Bad request - Invalid file format, size too large, missing image, or invalid URL",
             "content": {
               "application/json": {
                 "schema": {
@@ -135,6 +135,21 @@
                   "no_image": {
                     "value": {
                       "error": "No image provided"
+                    }
+                  },
+                  "invalid_url": {
+                    "value": {
+                      "error": "Invalid image URL format"
+                    }
+                  },
+                  "no_url": {
+                    "value": {
+                      "error": "No image URL provided"
+                    }
+                  },
+                  "unsupported_image": {
+                    "value": {
+                      "error": "Analysis failed: OpenAI API error: You uploaded an unsupported image"
                     }
                   }
                 }
@@ -181,6 +196,145 @@
                   "conversion_failed": {
                     "value": {
                       "error": "HEIC conversion failed: sips conversion failed"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analyze-url": {
+      "post": {
+        "summary": "Analyze Food Image (URL)",
+        "description": "Analyze a food image from a publicly accessible URL. The image is fetched directly by OpenAI without downloading to your server - faster and more efficient for images already hosted online.",
+        "tags": ["Analysis"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["image_url"],
+                "properties": {
+                  "image_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Publicly accessible URL of a food image (http:// or https://). Must point directly to an image file.",
+                    "example": "https://example.com/food-image.jpg"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful analysis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionResponse"
+                },
+                "example": {
+                  "description": "Mixed salad bowl with grilled chicken, eggs, corn, and vegetables",
+                  "serving_size": "1 bowl",
+                  "calories": 450,
+                  "protein_g": 30.0,
+                  "fat_g": 20.0,
+                  "saturated_fat_g": 4.0,
+                  "carbohydrates_g": 40.0,
+                  "fiber_g": 8.0,
+                  "sugar_g": 6.0,
+                  "sodium_mg": 600.0,
+                  "cholesterol_mg": 180.0,
+                  "ingredients": [
+                    "grilled chicken",
+                    "hard-boiled eggs",
+                    "corn",
+                    "edamame",
+                    "cherry tomatoes",
+                    "cucumbers",
+                    "lettuce"
+                  ],
+                  "allergens": [
+                    "egg",
+                    "soy"
+                  ],
+                  "health_notes": "High protein and fiber meal with moderate healthy fats. Rich in vitamins from vegetables.",
+                  "confidence": 0.85
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - Invalid or missing URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "no_url": {
+                    "value": {
+                      "error": "No image URL provided"
+                    }
+                  },
+                  "invalid_url": {
+                    "value": {
+                      "error": "Invalid image URL format"
+                    }
+                  },
+                  "unsupported_image": {
+                    "value": {
+                      "error": "Analysis failed: OpenAI API error: You uploaded an unsupported image"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing credentials",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "401 Unauthorized - Invalid credentials"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed - Only POST is supported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Method not allowed"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - AI analysis failed or URL unreachable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "analysis_failed": {
+                    "value": {
+                      "error": "Analysis failed: OpenAI API error"
+                    }
+                  },
+                  "url_unreachable": {
+                    "value": {
+                      "error": "Analysis failed: Could not fetch image from URL"
                     }
                   }
                 }
