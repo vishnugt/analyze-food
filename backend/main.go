@@ -27,6 +27,10 @@ func main() {
 	// Health check endpoint (no auth needed)
 	mux.HandleFunc("/ping", pingHandler)
 
+	// SEO files (no auth needed)
+	mux.HandleFunc("/robots.txt", robotsHandler)
+	mux.HandleFunc("/sitemap.xml", sitemapHandler)
+
 	// API documentation endpoints (no auth needed)
 	mux.HandleFunc("/swagger.json", swaggerJSONHandler)
 	mux.HandleFunc("/api-docs", swaggerUIHandler)
@@ -64,6 +68,18 @@ func main() {
 	if err := server.ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// robotsHandler serves the robots.txt file
+func robotsHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain")
+	http.ServeFile(w, r, "../frontend/robots.txt")
+}
+
+// sitemapHandler serves the sitemap.xml file
+func sitemapHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/xml")
+	http.ServeFile(w, r, "../frontend/sitemap.xml")
 }
 
 // swaggerJSONHandler serves the OpenAPI specification

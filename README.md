@@ -2,6 +2,8 @@
 
 A minimalist web application that analyzes food images and returns detailed nutritional information using AI vision technology.
 
+**🌐 Live Site:** [https://analyze.food](https://analyze.food)
+
 ## 🆕 What's New
 
 - **URL Support**: Analyze images directly from URLs without uploading
@@ -235,13 +237,13 @@ nutritheous-core/
 ├── frontend/
 │   ├── index.html       # Main HTML structure
 │   ├── style.css        # Styling
-│   └── script.js        # Client-side logic
-├── config/
-│   └── env.example      # Environment variable template
+│   ├── script.js        # Client-side logic
+│   ├── robots.txt       # Search engine crawl directives
+│   └── sitemap.xml      # Site structure for SEO
 ├── Dockerfile           # Docker build configuration
 ├── docker-compose.yml   # Docker Compose setup
 ├── .dockerignore        # Docker ignore rules
-├── .env.example         # Root env template
+├── .env.example         # Environment variable template
 ├── .gitignore           # Git ignore rules
 └── README.md            # This file
 ```
@@ -497,5 +499,3 @@ For issues and questions:
 - Review OpenAI API status if experiencing issues
 
 ---
-
-**Made with ❤️ for healthy living**

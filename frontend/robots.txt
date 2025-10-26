@@ -1,0 +1,21 @@
+# robots.txt for analyze.food
+# Allow all search engines to crawl the site
+
+User-agent: *
+Allow: /
+
+# Specific directives for major search engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Slurp
+Allow: /
+
+# Sitemap location
+Sitemap: https://analyze.food/sitemap.xml
+
+# Crawl-delay (optional - prevents overloading server)
+Crawl-delay: 1
